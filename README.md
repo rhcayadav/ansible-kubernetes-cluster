@@ -44,18 +44,75 @@ Official references:
 - Outbound internet from VMs to Ubuntu and Kubernetes package repositories and the Calico manifest host.
 - sshpass is required on the Ansible controller. It is not required on Kubernetes nodes. It is not needed when using SSH public-key authentication. If you are on ubuntu or RHEL you may use below commands.
 
-For RHEL:
 
-   ```bash
-   dnf install sshpass -y
-   ```
+## Controller Setup
 
-For Ubuntu:
+Ansible runs on the **controller machine** (the machine from which you execute the playbooks). Ansible does not need to be installed on the Kubernetes nodes.
 
-   ```bash
-   sudo apt update
-   sudo apt install -y sshpass
-   ```
+The following commands are installation examples for Ubuntu 22.04/24.04 and RHEL 9/10 controllers. The Kubernetes managed nodes in this project are Ubuntu Server 22.04 LTS.
+
+### 1. Install Git and Ansible
+
+**Ubuntu 22.04 / Ubuntu 24.04**
+
+Install Git, Python and the Ansible package from the official Ansible PPA:
+
+```bash
+sudo apt update
+sudo apt install -y git python3 python3-pip software-properties-common
+sudo add-apt-repository --yes --update ppa:ansible/ansible
+sudo apt install -y ansible
+```
+
+**RHEL 9 / RHEL 10**
+
+Ensure the system is registered and the required BaseOS and AppStream repositories are enabled.
+
+```bash
+sudo dnf install -y git python3 python3-pip ansible-core
+```
+
+> Note: The Ansible version provided by distribution repositories can vary. Check the installed version and the project's compatibility requirements before proceeding.
+
+### 2. Verify the installation
+
+```bash
+git --version
+python3 --version
+ansible --version
+ansible-galaxy --version
+```
+
+### 3. Clone the repository
+
+```bash
+git clone https://github.com/rhcayadav/ansible-kubernetes-cluster.git
+cd ansible-kubernetes-cluster
+```
+
+Run the remaining commands from the repository root directory.
+
+### 4. Install the required Ansible collections
+
+```bash
+ansible-galaxy collection install -r requirements.yml
+```
+
+### 5. Optional: Install sshpass
+
+If you use password-based SSH authentication instead of SSH keys, install `sshpass` on the controller.
+
+Ubuntu:
+
+```bash
+sudo apt install -y sshpass
+```
+
+On RHEL 9/10, install `sshpass` from an approved repository that provides it, such as EPEL where applicable.
+
+SSH key authentication does not require `sshpass`.
+
+
 
 This is a **single-control-plane lab**, not an HA or production-ready design. A 4 GB master can be tight; 8 GB is preferable.
 
