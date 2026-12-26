@@ -1,0 +1,17 @@
+---
+- name: Apply Calico manifest
+  ansible.builtin.command: "kubectl apply -f {{ calico_manifest_url }}"
+  environment:
+    KUBECONFIG: /etc/kubernetes/admin.conf
+  register: calico_apply
+  changed_when: "'configured' in calico_apply.stdout or 'created' in calico_apply.stdout"
+
+- name: Wait for Calico pods to become ready
+  ansible.builtin.command: kubectl -n kube-system rollout status daemonset/calico-node --timeout=300s
+  environment:
+    KUBECONFIG: /etc/kubernetes/admin.conf
+  register: calico_status
+  retries: 5
+  delay: 15
+  until: calico_status.rc == 0
+  changed_when: false

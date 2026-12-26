@@ -1,0 +1,5 @@
+---
+# Copy to vault.yml and encrypt with: ansible-vault encrypt inventory/group_vars/vault.yml
+# Use the same account/password only if that is how your VMs are configured.
+ansible_password: "CHANGE_ME"
+ansible_become_password: "CHANGE_ME"

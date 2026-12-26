@@ -1,0 +1,15 @@
+---
+- name: Set node hostname from inventory name
+  ansible.builtin.hostname:
+    name: "{{ inventory_hostname }}"
+  when: manage_hostnames | bool
+
+- name: Add cluster host entries
+  ansible.builtin.blockinfile:
+    path: /etc/hosts
+    marker: "# {mark} ANSIBLE KUBERNETES NODES"
+    block: |
+      {% for host in groups['kubernetes'] %}
+      {{ hostvars[host].ansible_host }} {{ host }}
+      {% endfor %}
+  when: manage_etc_hosts | bool

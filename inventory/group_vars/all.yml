@@ -1,0 +1,26 @@
+---
+# Pick one of the supported minor versions listed in README.md.
+# The repository intentionally exposes only tested, pinned minor choices.
+kubernetes_version: "1.36"
+kubernetes_package_version: ""  # Optional exact apt version; empty selects latest patch in this minor.
+kubernetes_apt_channel: "v1.36"
+
+cluster_name: "lab-kubernetes"
+control_plane_endpoint: "192.168.1.101"
+pod_subnet: "192.168.0.0/16"
+service_subnet: "10.96.0.0/12"
+cluster_dns_domain: "cluster.local"
+
+containerd_version: ""  # Empty means Ubuntu repository package.
+cni_plugin: "calico"
+calico_manifest_url: "https://raw.githubusercontent.com/projectcalico/calico/v3.29.3/manifests/calico.yaml"
+calico_pod_cidr: "{{ pod_subnet }}"
+
+swap_disable: true
+configure_firewall: false
+reboot_after_kernel_changes: false
+kubeconfig_local_path: "./.kube/config"
+
+# Hostnames are the inventory hostnames. Override only if required.
+manage_hostnames: true
+manage_etc_hosts: true

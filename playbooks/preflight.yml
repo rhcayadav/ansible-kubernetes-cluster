@@ -1,0 +1,37 @@
+---
+- name: Validate Kubernetes hosts
+  hosts: kubernetes
+  gather_facts: true
+  tasks:
+    - name: Require Ubuntu 22.04
+      ansible.builtin.assert:
+        that:
+          - ansible_distribution == "Ubuntu"
+          - ansible_distribution_version is version("22.04", "==")
+        fail_msg: "This project currently targets Ubuntu 22.04 LTS."
+
+    - name: Validate selected Kubernetes minor
+      ansible.builtin.assert:
+        that:
+          - kubernetes_version in ["1.36", "1.37", "1.38"]
+          - kubernetes_apt_channel == "v" + kubernetes_version
+        fail_msg: "Choose Kubernetes 1.36, 1.37, or 1.38 and set kubernetes_apt_channel to the matching vX.Y channel."
+
+    - name: Require minimum CPU and memory
+      ansible.builtin.assert:
+        that:
+          - ansible_processor_vcpus | int >= 2
+          - ansible_memtotal_mb | int >= 3500
+        fail_msg: "Each VM needs at least 2 vCPU and approximately 4 GB RAM."
+
+    - name: Check root filesystem free space
+      ansible.builtin.assert:
+        that:
+          - ansible_mounts | selectattr('mount', 'equalto', '/') | map(attribute='size_available') | first | int > 15000000000
+        fail_msg: "At least 15 GB free on / is recommended."
+
+    - name: Check configured cluster endpoint
+      ansible.builtin.assert:
+        that:
+          - control_plane_endpoint | length > 0
+      run_once: true
