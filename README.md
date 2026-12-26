@@ -7,7 +7,7 @@ one control-plane node and two workers. Hostnames are set from inventory names.
 
 ## Kubernetes version selection
 
-Choose one of the three currently supported minor branches in `inventory/group_vars/all.yml`:
+Choose one of the three currently supported minor branches in `inventory/group_vars/all/main.yml`:
 
 | Choice | Why choose it? |
 |---|---|
@@ -39,8 +39,23 @@ Official references:
 - At least 2 vCPU and 4 GB RAM per VM; 15 GB free root disk recommended (more for workloads).
 - Static/reserved IP addresses and bidirectional node-to-node connectivity.
 - SSH account with passwordless sudo, or credentials stored in Ansible Vault.
-- Ansible on the controller (Ansible Core 2.15+ recommended).
+- Ansible Core 2.10.8 or newer (compatibility depends on the installed collections).
+- The Kubernetes package installation task omits `allow_downgrade` for compatibility with older Ansible versions.
 - Outbound internet from VMs to Ubuntu and Kubernetes package repositories and the Calico manifest host.
+- sshpass is required on the Ansible controller. It is not required on Kubernetes nodes. It is not needed when using SSH public-key authentication. If you are on ubuntu or RHEL you may use below commands.
+
+For RHEL:
+
+   ```bash
+   dnf install sshpass -y
+   ```
+
+For Ubuntu:
+
+   ```bash
+   sudo apt update
+   sudo apt install -y sshpass
+   ```
 
 This is a **single-control-plane lab**, not an HA or production-ready design. A 4 GB master can be tight; 8 GB is preferable.
 
@@ -54,14 +69,14 @@ This is a **single-control-plane lab**, not an HA or production-ready design. A 
 
 2. Edit `inventory/hosts.yml`. The inventory hostnames become the Linux hostnames. Replace sample IPs and SSH users.
 
-3. Edit `inventory/group_vars/all.yml`. Pick an eligible Kubernetes minor. Ensure `control_plane_endpoint` is the master's reachable IP or a DNS name resolving from every node.
+3. Edit `inventory/group_vars/all/main.yml`. Pick an eligible Kubernetes minor. Ensure `control_plane_endpoint` is the master's reachable IP or a DNS name resolving from every node.
 
 4. Authentication:
    - Preferred: set up SSH public-key authentication and omit passwords.
-   - Password option: copy `inventory/group_vars/vault.yml.example` to `inventory/group_vars/vault.yml`, edit it, then encrypt it:
+   - Password option: copy `inventory/group_vars/all/vault.yml.example` to `inventory/group_vars/all/vault.yml`, edit it, then encrypt it:
 
      ```bash
-     ansible-vault encrypt inventory/group_vars/vault.yml
+     ansible-vault encrypt inventory/group_vars/all/vault.yml
      ```
 
    Never commit an unencrypted credentials file or Vault password.
@@ -69,9 +84,11 @@ This is a **single-control-plane lab**, not an HA or production-ready design. A 
 5. Test access and preflight:
 
    ```bash
-   ansible all -m ping
-   ansible-playbook playbooks/preflight.yml
+   ansible all -m ping --ask-vault-pass
+   ansible-playbook playbooks/preflight.yml  --ask-vault-pass
    ```
+
+   For SSH-key auth without a vault file, omit `--ask-vault-pass`.
 
 6. Deploy:
 
@@ -84,8 +101,8 @@ This is a **single-control-plane lab**, not an HA or production-ready design. A 
 7. Verify on the control plane:
 
    ```bash
-   ssh ubuntu@192.168.1.101 'sudo kubectl get nodes -o wide'
-   ssh ubuntu@192.168.1.101 'sudo kubectl get pods -A'
+   ssh <ssh-user>@<control-plane-ip> 'sudo kubectl get nodes -o wide'
+   ssh <ssh-user>@<control-plane-ip> 'sudo kubectl get pods -A'
    ```
 
 ## Local kubeconfig
@@ -112,7 +129,7 @@ This project holds kube packages to avoid unattended version drift. A dedicated 
 The reset playbook removes Kubernetes node state. Review it before running. It prompts for `RESET` per host:
 
 ```bash
-ansible-playbook playbooks/reset-cluster.yml
+ansible-playbook playbooks/reset-cluster.yml  --ask-vault-pass
 ```
 
 It does not uninstall containerd or Kubernetes packages, and it does not erase application data outside the listed Kubernetes directories. Back up anything important first.

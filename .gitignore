@@ -1,0 +1,16 @@
+# Ansible Vault and credentials
+inventory/group_vars/all/vault.yml
+inventory/group_vars/vault.yml
+.vault-pass
+*.retry
+
+# Local Kubernetes configuration
+.kube/
+# Python
+__pycache__/
+*.pyc
+
+# Local editor files
+.DS_Store
+.vscode/
+.idea/

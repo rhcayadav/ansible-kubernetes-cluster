@@ -6,8 +6,9 @@ kubernetes_package_version: ""  # Optional exact apt version; empty selects late
 kubernetes_apt_channel: "v1.36"
 
 cluster_name: "lab-kubernetes"
-control_plane_endpoint: "192.168.1.101"
-pod_subnet: "192.168.0.0/16"
+#control_plane_endpoint: "192.168.1.x"  #optional, by default coming from hosts.yml file control_plane[0] IP in next line.
+control_plane_endpoint: "{{ hostvars[groups['control_plane'][0]].ansible_host | default(groups['control_plane'][0]) }}"
+pod_subnet: "10.244.0.0/16"
 service_subnet: "10.96.0.0/12"
 cluster_dns_domain: "cluster.local"
 
